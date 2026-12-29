@@ -1056,20 +1056,26 @@
     ctx.globalCompositeOperation = 'lighter';
     for (const s of G.pshots) {
       if (s.delay > 0) continue;
-      const trailCol = s.kind === 'ult' ? '255,222,120' : (s.kind === 'foxboom' ? '255,140,70' : '120,240,224');
+      const trailCol = s.kind === 'ult' ? '255,222,120' : (s.kind === 'foxboom' ? '255,140,70' : '255,198,72');
+      if (s.trail.length > 1) {
+        ctx.strokeStyle = 'rgba(255,234,160,.42)'; ctx.lineWidth = s.r * 1.05; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(s.trail[0].x, s.trail[0].y);
+        for (let i = 1; i < s.trail.length; i++) ctx.lineTo(s.trail[i].x, s.trail[i].y);
+        ctx.lineTo(s.x, s.y); ctx.stroke();
+      }
       for (let i = 0; i < s.trail.length; i++) {
         const tp = s.trail[i], a = (i + 1) / s.trail.length;
-        ctx.fillStyle = 'rgba(' + trailCol + ',' + (0.46 * a) + ')';
-        ctx.beginPath(); ctx.arc(tp.x, tp.y, s.r * 0.55 * a + 1, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(' + trailCol + ',' + (0.62 * a) + ')';
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, s.r * 0.82 * a + 1.4, 0, TAU); ctx.fill();
       }
-      const g = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r * 2.3);
+      const g = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r * 2.7);
       if (s.kind === 'foxboom') { g.addColorStop(0, '#fff2d0'); g.addColorStop(0.45, '#ff7a2e'); g.addColorStop(1, 'rgba(255,120,40,0)'); }
       else if (s.kind === 'ult') { g.addColorStop(0, '#fffbe0'); g.addColorStop(0.45, '#ffb62e'); g.addColorStop(1, 'rgba(255,190,60,0)'); }
       else { g.addColorStop(0, '#fffbe0'); g.addColorStop(0.45, '#ffc93c'); g.addColorStop(1, 'rgba(255,200,60,0)'); }
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.7, 0, TAU); ctx.fill();
       ctx.fillStyle = '#fffdf0';
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.62, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.72, 0, TAU); ctx.fill();
       if (s.kind === 'foxboom' || s.kind === 'ult') {
         ctx.strokeStyle = s.kind === 'ult' ? 'rgba(255,226,140,.9)' : 'rgba(255,150,90,.9)';
         ctx.lineWidth = 3;
