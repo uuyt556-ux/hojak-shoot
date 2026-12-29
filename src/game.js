@@ -453,7 +453,7 @@
       G.parts.push({ x: b.x + rand(-8, 8), y: b.y + rand(-8, 8), vx: (p.x - b.x) * 3.2 + rand(-70, 70), vy: (p.y - 24 * S - b.y) * 3.2 + rand(-70, 70), life: rand(0.24, 0.4), max: 0.4, size: rand(2, 4.4) * S, color: k % 2 ? '#ffe9a0' : '#ffffff', shape: 'spark', drag: 2.6 });
     }
     if (b.kind === 'foxfire') floatText(p.x, p.y - 60 * S, '여우불 흡수! 대폭발 대기', '#4468d8', 17);
-    if (st.absorbs === 1) toast(IS_TOUCH ? '흡수 성공! 버튼을 떼면 반사!' : '흡수 성공! Space를 떼면 반사!', 1700);
+    if (st.absorbs === 1) toast(IS_TOUCH ? '흡수 성공! 버튼을 떼면 반사!' : '흡수 성공! Space를 떼면 반사!', 900);
   }
 
   function collidePlayer() {
@@ -936,7 +936,7 @@
       if (G.cutinTimer <= 0) {
         setState('playing');
         Sound.cutin();
-        if (G.stage === 0 && G.stats.absorbs === 0) toast(IS_TOUCH ? '흡수 버튼을 누르면 삼키고, 떼면 반사!' : 'Space를 누르면 흡수! 떼면 반사!', 2300);
+        if (G.stage === 0 && G.stats.absorbs === 0) toast(IS_TOUCH ? '흡수 버튼을 누르면 삼키고, 떼면 반사!' : 'Space를 누르면 흡수! 떼면 반사!', 1700);
       }
       return;
     }
@@ -1137,6 +1137,7 @@
   /* ---------------- 결과 ---------------- */
   function showResult(victory) {
     G.state = 'result'; setState('result');
+    const tel = $('toast'); if (tel) { tel.classList.remove('show'); clearTimeout(toastTimer); }
     const st = STAGES[G.stage];
     const prevBest = parseInt(localStorage.getItem('hojak_best_v1') || '0', 10) || 0;
     const isBest = G.stats.score > prevBest;
