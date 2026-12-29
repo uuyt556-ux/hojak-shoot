@@ -1,0 +1,20 @@
+{
+  "name": "호작탄(虎鵲彈) : 까치와 호랑이",
+  "short_name": "호작탄",
+  "description": "탄막을 삼키고 황금빛으로 되쏘는 사계절 민화풍 탄막 반사 슈팅 — 봄·여름·가을·겨울 보스와 전체 3회 궁극기 「천지 호령」.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf3e2",
+  "theme_color": "#fbf3e2",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

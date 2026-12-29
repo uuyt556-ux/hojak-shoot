@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#fbf3e2">
+<meta name="description" content="호작탄(虎鵲彈) : 까치와 호랑이 — 탄막을 삼키고 황금빛으로 되쏘는 사계절 민화풍 탄막 반사 슈팅 웹게임. 봄·여름·가을·겨울 네 계절 보스와 전체 3회 궁극기 「천지 호령」. 원철프로그램연구소.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>호작탄(虎鵲彈) : 까치와 호랑이 — 사계절 탄막 반사 슈팅</title>
+<meta property="og:title" content="호작탄(虎鵲彈) : 까치와 호랑이">
+<meta property="og:description" content="탄막을 삼키고 황금빛으로 되쏘는 사계절 민화풍 탄막 반사 슈팅 — 봄·여름·가을·겨울 보스와 전체 3회 궁극기 「천지 호령」">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css?v=1.0.0">
+</head>
+<body>
+<div id="app" data-state="title" data-season="spring">
+  <canvas id="game" aria-label="호작탄 게임 화면"></canvas>
+  <div id="red-vignette" aria-hidden="true"></div>
+  <div id="gold-flash" aria-hidden="true"></div>
+
+  <!-- ===== HUD ===== -->
+  <header id="hud" aria-hidden="true">
+    <div class="hud-top">
+      <div class="stage-pill">
+        <span class="chapter" id="hud-chapter">제1장</span>
+        <b class="season" id="hud-season">봄</b>
+        <em class="boss-name" id="hud-boss">매화 도깨비</em>
+      </div>
+      <div class="hud-btns">
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="일시정지">⏸</button>
+      </div>
+    </div>
+
+    <div class="boss-wrap">
+      <div class="boss-meta">
+        <span id="boss-phase">1페이즈</span>
+        <span id="boss-hp-text">820 / 820</span>
+      </div>
+      <div class="boss-bar"><i id="boss-hp-fill"></i><span class="boss-shine"></span></div>
+    </div>
+
+    <div class="hud-sub">
+      <div class="hearts" id="hearts" aria-label="남은 혼불"></div>
+      <div class="stat combo" id="combo-stat"><span>콤보</span><b id="hud-combo">0</b><i id="hud-mult">×1.0</i></div>
+      <div class="stat score"><span>점수</span><b id="hud-score">0</b></div>
+    </div>
+
+    <div class="ult-panel" id="ult-panel">
+      <span class="ult-title">천지 호령 <kbd>Shift</kbd></span>
+      <div class="paws" id="paws" aria-label="천지 호령 남은 횟수"></div>
+    </div>
+
+    <div class="absorb-pill" id="absorb-pill" aria-live="polite">
+      <span class="absorb-ico">🌀</span>
+      <span class="absorb-lbl">흡수</span>
+      <b id="absorb-count">0</b>
+      <div class="absorb-bar"><i id="absorb-fill"></i></div>
+    </div>
+  </header>
+
+  <!-- ===== 모바일 터치 컨트롤 ===== -->
+  <div id="touch-controls" aria-hidden="true">
+    <button id="btn-ult-touch" class="tbtn ult" type="button" aria-label="천지 호령 발동">
+      <span class="tbtn-ico">🐾</span>
+      <b>천지 호령</b>
+      <i id="ult-left-badge">3</i>
+    </button>
+    <button id="btn-eat" class="tbtn eat" type="button" aria-label="누르면 흡수, 떼면 반사">
+      <span class="tbtn-ico">🌀</span>
+      <b>흡수</b>
+      <em>떼면 반사!</em>
+    </button>
+  </div>
+
+  <!-- ===== 계절 컷인 배너 ===== -->
+  <div id="cutin" aria-live="polite">
+    <div class="cutin-band">
+      <div class="cutin-inner">
+        <span class="cutin-chapter" id="cutin-chapter">제1장 · 봄</span>
+        <h2 class="cutin-boss" id="cutin-boss">매화 도깨비</h2>
+        <p class="cutin-sub" id="cutin-sub">흩날리는 꽃잎 속, 연등 불꽃을 삼켜라</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 타이틀 화면 ===== -->
+  <section id="title-screen" aria-label="타이틀 화면">
+    <div class="title-copy">
+      <div class="logo-lockup">
+        <span class="logo-seal" aria-hidden="true"><i>虎</i><i>鵲</i><i>彈</i></span>
+        <div class="logo-text">
+          <p class="logo-kicker">사계절 민화 탄막 반사 슈팅</p>
+          <h1 class="logo-title">호작탄</h1>
+          <p class="logo-sub"><span>까치와 호랑이</span></p>
+        </div>
+      </div>
+      <p class="title-desc">탄막을 삼키고, 황금빛으로 되쏘아라!<br>봄·여름·가을·겨울 네 계절의 도깨비를 정화하라.</p>
+      <button id="btn-start" class="start-btn" type="button"><span>모험 시작</span><i>▶</i></button>
+      <div class="title-best">최고 기록 <b id="title-best">0</b></div>
+      <div class="controls-legend">
+        <div class="legend-row for-desktop">
+          <span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+          <em>이동</em>
+        </div>
+        <div class="legend-row for-desktop">
+          <span class="key-group"><kbd class="wide">Space</kbd></span>
+          <em>누르면 <b>흡수</b> · 떼면 <b>반사</b></em>
+        </div>
+        <div class="legend-row for-desktop">
+          <span class="key-group"><kbd class="wide">Shift</kbd> / <kbd>E</kbd></span>
+          <em><b>천지 호령</b> (전체 3회)</em>
+        </div>
+        <div class="legend-row for-touch">
+          <span class="key-group"><span class="touch-chip">👆 드래그</span><span class="touch-chip">🌀 흡수 버튼</span><span class="touch-chip">🐾 호령</span></span>
+          <em>드래그로 이동 · 흡수 버튼을 누르면 삼키고 떼면 반사!</em>
+        </div>
+      </div>
+    </div>
+    <footer class="studio-footer">
+      <span class="lab-badge"><span class="lab-dot"></span>원철프로그램연구소</span>
+    </footer>
+    <button id="btn-sound-title" class="icon-btn title-sound" type="button" aria-label="소리 켜기/끄기">🔊</button>
+  </section>
+
+  <!-- ===== 일시정지 ===== -->
+  <div id="pause-modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="일시정지">
+    <div class="modal-card">
+      <span class="modal-seal">暫</span>
+      <h2>잠시 숨을 고르는 중</h2>
+      <p>호랑이와 까치가 기다리고 있어요.</p>
+      <div class="modal-btns">
+        <button id="btn-resume" class="start-btn small" type="button"><span>계속하기</span></button>
+        <button id="btn-restart" class="ghost-btn" type="button">처음부터 다시</button>
+        <button id="btn-quit" class="ghost-btn" type="button">타이틀로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 결과 화면 ===== -->
+  <section id="result-screen" hidden aria-label="결과 화면">
+    <div class="result-card" id="result-card">
+      <span class="result-seal" id="result-seal">勝</span>
+      <p class="result-kicker" id="result-kicker">사계절 정화 완료</p>
+      <h2 class="result-title" id="result-title">천지가 다시 밝아졌다!</h2>
+      <p class="result-sub" id="result-sub">봄·여름·가을·겨울의 도깨비를 모두 물리쳤습니다.</p>
+      <div class="result-grid">
+        <div class="rg-item"><span>도달 계절</span><b id="res-season">제4장 · 겨울</b></div>
+        <div class="rg-item"><span>총점</span><b id="res-score">0</b></div>
+        <div class="rg-item"><span>최대 콤보</span><b id="res-combo">0</b></div>
+        <div class="rg-item"><span>총 반사 횟수</span><b id="res-reflect">0</b></div>
+        <div class="rg-item"><span>남은 궁극기</span><b id="res-ult">0 / 3</b></div>
+        <div class="rg-item"><span>삼킨 탄막</span><b id="res-absorb">0</b></div>
+      </div>
+      <div class="new-best" id="new-best" hidden>✦ 최고 기록 갱신! ✦</div>
+      <div class="result-btns">
+        <button id="btn-retry" class="start-btn small" type="button"><span>즉시 다시 하기</span><i>↻</i></button>
+        <button id="btn-title" class="ghost-btn" type="button">타이틀로</button>
+      </div>
+    </div>
+    <footer class="studio-footer">
+      <span class="lab-badge"><span class="lab-dot"></span>원철프로그램연구소</span>
+    </footer>
+  </section>
+
+  <div id="toast" role="status"></div>
+</div>
+
+<script src="./src/audio.js?v=1.0.0"></script>
+<script src="./src/art.js?v=1.0.0"></script>
+<script src="./src/game.js?v=1.0.0"></script>
+</body>
+</html>
